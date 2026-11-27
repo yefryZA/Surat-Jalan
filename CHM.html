@@ -62,10 +62,131 @@
         #view-dashboard .lbl {
             margin-left: 10px !important;
         }
+        /* --- WELCOME SCREEN PASSWORD --- */
+#welcome-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #112240 0%, #050c17 100%);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    text-align: center;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+#welcome-screen.hidden-screen {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.welcome-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 20px;
+    padding: 30px 22px;
+    width: 100%;
+    max-width: 360px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 215, 0, 0.1);
+}
+.welcome-logo {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 18px auto;
+    border-radius: 12px; /* Sudut kotak sedikit melengkung rapi (ubah ke 0px jika ingin siku tajam) */
+    border: 3px solid var(--gold); /* Bingkai kotak warna emas */
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 6px;
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.45);
+}
+.welcome-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.welcome-input {
+    width: 100%;
+    padding: 14px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    border-radius: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    text-align: center;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    outline: none;
+    box-sizing: border-box;
+}
+.welcome-input::placeholder {
+    letter-spacing: 1px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+}
+.welcome-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(45deg, #FFD700, #FFA000);
+    color: #0A192F;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+    transition: transform 0.2s;
+}
+.welcome-btn:active {
+    transform: scale(0.97);
+}
+@keyframes shakeError {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+.shake {
+    animation: shakeError 0.35s ease;
+    border-color: var(--red) !important;
+}
     </style>
 </head>
 <body>
 
+    <!-- WELCOME SCREEN BER-PASSWORD -->
+    <div id="welcome-screen">
+        <div class="welcome-box">
+            <div class="welcome-logo">
+                <img src="https://raw.githubusercontent.com/yefryZA/PT.BBS/main/logo.png" alt="LOGO PT. BBS">
+            </div>
+
+            <h2 style="font-family: 'Cinzel', serif; font-size: 16px; color: #FFFF00; margin: 0 0 4px 0; letter-spacing: 1px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);">
+                PT. BERKAH BAJA STEEL
+            </h2>
+            <p style="font-size: 10px; color: var(--silver); margin: 0 0 22px 0; letter-spacing: 1.5px;">
+                SISTEM LOGISTIK & SURAT JALAN
+            </p>
+
+            <input type="password" id="bbs-pass-input" class="welcome-input" placeholder="MASUKKAN PASSWORD" onkeyup="if(event.key === 'Enter') cekPasswordBbs()">
+            
+            <div id="pass-error-msg" style="color: #FF4D4D; font-size: 11px; font-weight: bold; margin-bottom: 10px; display: none;">
+                ⚠️ PASSWORD SALAH! SILAKAN COBA LAGI.
+            </div>
+
+            <button onclick="cekPasswordBbs()" class="welcome-btn">
+                🔓 MASUK SISTEM
+            </button>
+        </div>
+    </div>
+    
     <div id="loader">
         <div style="border: 5px solid #f3f3f3; border-top: 5px solid var(--gold); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite;"></div>
         <div id="load-txt" style="color:var(--gold); font-family:Orbitron; margin-top:15px; font-size:12px;">MENGIRIM DATA...</div>
@@ -334,7 +455,7 @@ async function printSuratJalan(data) {
                     </tr>
                     <tr>
                         <td>( _________________ )</td>
-                        <td><b>H E R M A N</b><br>Cheker Logistik</td>
+                        <td><b>A J U N</b><br>Cheker Logistik</td>
                     </tr>
                 </table>
                 -----------------------------------------------<br>
@@ -582,11 +703,11 @@ onValue(ref(db, `bbs_logs/${dbKey}`), async (snap) => {
                 PENGEMUDI : <span style="color: #00e5ff;">${i.sopir}</span>
             </div>
 
-            <!-- BOP Unit & Edit Ongkos Mobil -->
+            <!-- BOP Unit & Tombol Edit Lengkap -->
             <div style="font-size: 15px; font-weight: bold; margin-bottom: 4px; color: var(--gold); display: flex; align-items: center; justify-content: space-between;">
                 <span>💰 BOP : RP ${(i.bop_unit || 0).toLocaleString('id-ID')}</span>
-                <button onclick="editBopMobil('${k}', ${i.bop_material || 0}, ${i.bop_mobil || 0})" style="background: rgba(255, 215, 0, 0.2); color: var(--gold); border: 1px solid var(--gold); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer;">
-                    ✏️ Edit Mobil
+                <button onclick="openEditModal('${k}')" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid #00e5ff; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer;">
+                    ✏️ Edit Data
                 </button>
             </div>
             <div style="font-size: 11px; color: #aaa; margin-top: -2px; margin-bottom: 6px;">
@@ -1315,58 +1436,186 @@ window.formatInputRibuan = (inputan) => {
     }
 };
 
-// --- FUNGSI UPDATE BOP MOBIL, TOTAL BOP & MARGIN ---
-window.editBopMobil = async (firebaseKey, bopMaterialLama, bopMobilLama) => {
-    // 1. Ambil data item saat ini dari rawData lokal
-    const currentItem = rawData.find(item => item.firebaseKey === firebaseKey);
-    if (!currentItem) return alert("Data tidak ditemukan!");
+// --- INISIALISASI MODAL EDIT LENGKAP ---
+(function initEditModal() {
+    if (document.getElementById('custom-edit-modal')) return;
 
-    // 2. Minta input ongkos mobil baru dari pengguna
-    const inputMobilBaru = prompt("Masukkan Ongkos Mobil (BOP Mobil) baru (Rp):", bopMobilLama);
-    
-    // Jika batal (Cancel) atau input kosong
-    if (inputMobilBaru === null || inputMobilBaru.trim() === "") return;
+    const modalHTML = `
+    <div id="custom-edit-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center; padding:15px; box-sizing:border-box; font-family:'Poppins', sans-serif;">
+        <div style="background:#161b22; border:1px solid #00e5ff; border-radius:12px; width:100%; max-width:420px; padding:20px; color:#fff; box-shadow:0 0 25px rgba(0,229,255,0.25); max-height:90vh; overflow-y:auto;">
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px; margin-bottom:15px;">
+                <h3 style="margin:0; font-size:16px; color:#00e5ff;">✏️ EDIT DATA MUATAN</h3>
+                <span id="edit-plat-label" style="font-size:12px; background:rgba(255,215,0,0.15); color:var(--gold, #ffd700); padding:3px 8px; border-radius:4px; font-weight:bold;"></span>
+            </div>
 
-    // 3. Bersihkan input dari format non-angka
-    const bopMobilBaru = Number(inputMobilBaru.replace(/[^0-9]/g, ''));
-    
-    if (isNaN(bopMobilBaru)) {
-        return alert("Nominal yang dimasukkan tidak valid!");
+            <input type="hidden" id="edit-firebase-key">
+
+            <!-- Kubikasi -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+                <div>
+                    <label style="font-size:11px; color:#aaa; display:block; margin-bottom:4px;">Vol Muat (M³)</label>
+                    <input type="number" step="0.01" id="edit-vol-m" oninput="hitungPreviewEdit()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #333; background:#0d1117; color:#fff; font-weight:bold; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:#aaa; display:block; margin-bottom:4px;">Vol Bongkar (M³)</label>
+                    <input type="number" step="0.01" id="edit-vol-b" oninput="hitungPreviewEdit()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #333; background:#0d1117; color:#00e5ff; font-weight:bold; box-sizing:border-box;">
+                </div>
+            </div>
+
+            <!-- Harga Satuan Jual -->
+            <div style="margin-bottom:12px;">
+                <label style="font-size:11px; color:#aaa; display:block; margin-bottom:4px;">Harga Satuan Jual / M³ (Rp)</label>
+                <input type="text" inputmode="numeric" id="edit-harga-satuan" oninput="formatRibuanInput(this); hitungPreviewEdit()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #333; background:#0d1117; color:#00e5ff; font-weight:bold; box-sizing:border-box;">
+            </div>
+
+            <!-- BOP Material & Ongkos Mobil -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px;">
+                <div>
+                    <label style="font-size:11px; color:#aaa; display:block; margin-bottom:4px;">BOP Material (Rp)</label>
+                    <input type="text" inputmode="numeric" id="edit-bop-mat" oninput="formatRibuanInput(this); hitungPreviewEdit()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #333; background:#0d1117; color:var(--gold, #ffd700); font-weight:bold; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:#aaa; display:block; margin-bottom:4px;">Ongkos Mobil (Rp)</label>
+                    <input type="text" inputmode="numeric" id="edit-bop-mobil" oninput="formatRibuanInput(this); hitungPreviewEdit()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #333; background:#0d1117; color:var(--gold, #ffd700); font-weight:bold; box-sizing:border-box;">
+                </div>
+            </div>
+
+            <!-- Box Preview Hasil Kalkulasi Otomatis -->
+            <div style="background:rgba(255,255,255,0.05); border-radius:8px; padding:12px; margin-bottom:16px; font-size:12px; border:1px solid rgba(255,255,255,0.1);">
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <span style="color:#aaa;">Total BOP Unit:</span>
+                    <span id="prev-total-bop" style="font-weight:bold; color:var(--gold, #ffd700);">Rp 0</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <span style="color:#aaa;">Total Harga Jual:</span>
+                    <span id="prev-total-jual" style="font-weight:bold; color:#00e5ff;">Rp 0</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; border-top:1px dashed rgba(255,255,255,0.15); padding-top:6px; font-size:13px;">
+                    <span style="color:#fff; font-weight:bold;">Estimasi Margin:</span>
+                    <span id="prev-margin" style="font-weight:bold; color:#2ecc71;">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div style="display:flex; gap:10px;">
+                <button onclick="closeEditModal()" style="flex:1; padding:10px; border-radius:6px; border:1px solid #555; background:transparent; color:#ccc; font-weight:bold; cursor:pointer;">Batal</button>
+                <button onclick="simpanEditData()" style="flex:1; padding:10px; border-radius:6px; border:none; background:#00e5ff; color:#000; font-weight:bold; cursor:pointer;">💾 Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>`;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+})();
+
+// --- HELPER FORMAT & PARSE ANGKA DENGAN KOMA ---
+window.formatAngkaKoma = (angka) => {
+    const num = Number(angka) || 0;
+    return num.toLocaleString('en-US'); // Menggunakan koma (,) sebagai pemisah ribuan
+};
+
+window.parseAngkaKoma = (str) => {
+    if (!str) return 0;
+    return Number(String(str).replace(/[^0-9]/g, '')) || 0;
+};
+
+window.formatRibuanInput = (el) => {
+    let raw = el.value.replace(/[^0-9]/g, '');
+    if (raw === '') {
+        el.value = '';
+        return;
     }
+    el.value = Number(raw).toLocaleString('en-US');
+};
 
-    // 4. Hitung Total BOP Unit baru (Material + Ongkos Mobil Baru)
-    const bopMaterial = Number(bopMaterialLama) || 0;
-    const totalBopBaru = bopMaterial + bopMobilBaru;
+// --- BUKA MODAL & ISI DATA AWAL ---
+window.openEditModal = (firebaseKey) => {
+    const item = rawData.find(d => d.firebaseKey === firebaseKey);
+    if (!item) return alert("Data tidak ditemukan!");
 
-    // 5. Ambil Harga Jual yang tersimpan di Firebase (cek berbagai variasi key)
-    const hargaJual = Number(currentItem.harga_jual || currentItem.hargaJual || currentItem.harga || 0);
+    document.getElementById('edit-firebase-key').value = firebaseKey;
+    document.getElementById('edit-plat-label').innerText = item.plat || '-';
 
-    // 6. Hitung Margin Per Unit Baru (Harga Jual - Total BOP Baru)
-    const marginBaru = hargaJual - totalBopBaru;
+    const volM = Number(item.volM) || 0;
+    const volB = Number(item.volB) || 0;
+    const totalJualLama = Number(item.harga_jual || item.hargaJual || item.harga || 0);
+    
+    // Deteksi harga satuan lama (jika tersimpan langsung atau dibagi kubikasi aktif)
+    const kubikasiAcuan = volB > 0 ? volB : (volM > 0 ? volM : 1);
+    const hargaSatuanLama = Number(item.harga_satuan || item.hargaSatuan) || Math.round(totalJualLama / kubikasiAcuan);
+
+    document.getElementById('edit-vol-m').value = volM;
+    document.getElementById('edit-vol-b').value = volB;
+    document.getElementById('edit-harga-satuan').value = formatAngkaKoma(hargaSatuanLama);
+    document.getElementById('edit-bop-mat').value = formatAngkaKoma(item.bop_material || 0);
+    document.getElementById('edit-bop-mobil').value = formatAngkaKoma(item.bop_mobil || 0);
+
+    hitungPreviewEdit();
+    document.getElementById('custom-edit-modal').style.display = 'flex';
+};
+
+window.closeEditModal = () => {
+    document.getElementById('custom-edit-modal').style.display = 'none';
+};
+
+// --- KALKULASI REAL-TIME DI DALAM MODAL ---
+window.hitungPreviewEdit = () => {
+    const volM = parseFloat(document.getElementById('edit-vol-m').value) || 0;
+    const volB = parseFloat(document.getElementById('edit-vol-b').value) || 0;
+    const hargaSatuan = parseAngkaKoma(document.getElementById('edit-harga-satuan').value);
+    const bopMat = parseAngkaKoma(document.getElementById('edit-bop-mat').value);
+    const bopMobil = parseAngkaKoma(document.getElementById('edit-bop-mobil').value);
+
+    // Acuan kubikasi: gunakan Vol Bongkar jika sudah diisi (> 0), jika belum gunakan Vol Muat
+    const kubikasiAktif = volB > 0 ? volB : volM;
+
+    const totalBop = bopMat + bopMobil;
+    const totalHargaJual = Math.round(hargaSatuan * kubikasiAktif);
+    const margin = totalHargaJual - totalBop;
+
+    document.getElementById('prev-total-bop').innerText = `Rp ${formatAngkaKoma(totalBop)}`;
+    document.getElementById('prev-total-jual').innerText = `Rp ${formatAngkaKoma(totalHargaJual)}`;
+    
+    const elMargin = document.getElementById('prev-margin');
+    elMargin.innerText = `Rp ${formatAngkaKoma(margin)}`;
+    elMargin.style.color = margin < 0 ? '#ff4d4d' : '#2ecc71';
+};
+
+// --- SIMPAN SEMUA PERUBAHAN KE FIREBASE ---
+window.simpanEditData = async () => {
+    const firebaseKey = document.getElementById('edit-firebase-key').value;
+    const volM = parseFloat(document.getElementById('edit-vol-m').value) || 0;
+    const volB = parseFloat(document.getElementById('edit-vol-b').value) || 0;
+    const hargaSatuan = parseAngkaKoma(document.getElementById('edit-harga-satuan').value);
+    const bopMat = parseAngkaKoma(document.getElementById('edit-bop-mat').value);
+    const bopMobil = parseAngkaKoma(document.getElementById('edit-bop-mobil').value);
+
+    const kubikasiAktif = volB > 0 ? volB : volM;
+    const totalBopBaru = bopMat + bopMobil;
+    const totalHargaJualBaru = Math.round(hargaSatuan * kubikasiAktif);
+    const marginBaru = totalHargaJualBaru - totalBopBaru;
 
     try {
+        closeEditModal();
         document.getElementById('loader').style.display = 'flex';
-        document.getElementById('load-txt').innerText = "MENGUPDATE BOP & MARGIN...";
+        document.getElementById('load-txt').innerText = "MENYIMPAN PERUBAHAN...";
 
-        // 7. Update ke Firebase Database
         const targetRef = ref(db, `bbs_logs/${dbKey}/${firebaseKey}`);
-        
-        const updateData = {
-            bop_mobil: bopMobilBaru,
-            bop_unit: totalBopBaru
-        };
+        await update(targetRef, {
+            volM: volM,
+            volB: volB,
+            harga_satuan: hargaSatuan,
+            harga_jual: totalHargaJualBaru,
+            bop_material: bopMat,
+            bop_mobil: bopMobil,
+            bop_unit: totalBopBaru,
+            margin_per_unit: marginBaru
+        });
 
-        // Jika data sebelumnya memiliki properti margin_per_unit / harga jual, update nilainya
-        if (hargaJual > 0 || currentItem.hasOwnProperty('margin_per_unit')) {
-            updateData.margin_per_unit = marginBaru;
-        }
-
-        await update(targetRef, updateData);
-
-        alert("Berhasil memperbarui Ongkos Mobil, Total BOP, dan Margin!");
+        alert("Data muatan, harga, BOP, dan margin berhasil diperbarui!");
     } catch (err) {
-        console.error("Gagal update BOP:", err);
-        alert("Gagal memperbarui data ke database.");
+        console.error("Gagal update data:", err);
+        alert("Gagal menyimpan perubahan ke database.");
     } finally {
         document.getElementById('loader').style.display = 'none';
     }
@@ -2042,7 +2291,29 @@ window.konfirmasiGenerateBulanan = async () => {
         alert("Gagal memproses Rekap Bulanan: " + err.message);
     }
 };
-    
+    // --- LOGIKA WELCOME SCREEN PASSWORD ---
+const PASSWORD_SISTEM = "BBS2026";
+
+window.cekPasswordBbs = () => {
+    const inputEl = document.getElementById('bbs-pass-input');
+    const errorEl = document.getElementById('pass-error-msg');
+    const screenEl = document.getElementById('welcome-screen');
+    const nilaiInput = (inputEl.value || "").trim().toUpperCase();
+
+    if (nilaiInput === PASSWORD_SISTEM) {
+        errorEl.style.display = 'none';
+        sessionStorage.setItem('bbs_unlocked', 'true'); // Simpan sesi selama tab terbuka
+        screenEl.classList.add('hidden-screen');
+    } else {
+        errorEl.style.display = 'block';
+        inputEl.classList.remove('shake');
+        void inputEl.offsetWidth; // Trigger ulang animasi getar
+        inputEl.classList.add('shake');
+        inputEl.value = "";
+        inputEl.focus();
+    }
+};
+
 </script>
 <style> @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } </style>
 </body>
