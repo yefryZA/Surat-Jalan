@@ -194,7 +194,7 @@
 
     <div class="header-bbs" style="display: flex; align-items: center; justify-content: space-between; padding: 15px 15px; background: linear-gradient(to bottom, #000, #112240); border-bottom: 3px solid #FFD700;"> 
         <div style="flex: 1; display: flex; align-items: center;">
-           <div style="width: 45px; height: 45px; border-radius: 6px; border: 2px solid #FFD700; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 3px; box-shadow: 0 0 10px #FFD700;">
+            <div style="width: 45px; height: 45px; border-radius: 6px; border: 2px solid #FFD700; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 3px; box-shadow: 0 0 10px #FFD700;">
     <img src="https://raw.githubusercontent.com/yefryZA/PT.BBS/main/logo.png" alt="LOGO" style="width: 100%; height: 100%; object-fit: contain;">
 </div>
         </div>
@@ -295,9 +295,9 @@
         <label class="lbl" id="lbl-mat" style="color:var(--gold); font-weight:bold;">⚙️ HARGA MATERIAL / M³ (RP)</label>
         <input type="text" id="m-ops-material" inputmode="numeric" pattern="[0-9]*" placeholder="0.00" style="border: 1px solid var(--gold); font-family: 'Arial Black', sans-serif; font-weight: 900; font-size: 17px; color: #00ff88; background: #111;" oninput="formatRupiahOtomatis(this)">
         
-        <!-- ONGKOS TRUK / MOBIL -->
-        <label class="lbl" style="color:var(--gold); font-weight:bold;">⚙️ ONGKOS TRUK / M³ (RP)</label>
-        <input type="text" id="m-ops-mobil" inputmode="numeric" pattern="[0-9]*" placeholder="0.00" style="border: 1px solid var(--gold); margin-bottom:20px; font-family: 'Arial Black', sans-serif; font-weight: 900; font-size: 17px; color: #00ff88; background: #111;" oninput="formatRupiahOtomatis(this)">
+        <!-- ONGKOS TRUK / MOBIL (PER RIT / TANPA KALI KUBIKASI) -->
+        <label class="lbl" style="color:var(--gold); font-weight:bold;">⚙️ ONGKOS TRUK / RITASE (RP)</label>
+        <input type="text" id="m-ops-mobil" inputmode="numeric" pattern="[0-9]*" placeholder="0" style="border: 1px solid var(--gold); margin-bottom:20px; font-family: 'Arial Black', sans-serif; font-weight: 900; font-size: 17px; color: #00ff88; background: #111;" oninput="formatRupiahOtomatis(this)">
 
         <button class="btn btn-green" onclick="prosesMuat()" style="font-family: 'Arial Black', sans-serif; font-size: 16px;">CETAK SURAT JALAN</button>
             
@@ -346,14 +346,39 @@
     const dbKey = "CHM1";
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyZhTJrSLlzeV8DyC1NcZciJyUrTLzMff5UahkTpZcDuF6PPX2o4E9Pc2K_guOhMjEh/exec";
 
-    const mode = new URLSearchParams(window.location.search).get('mode');
-    if(mode === 'cilegon') {
-        document.getElementById('view-cilegon').style.display = 'flex';
-    } 
-    // Alur mode 'jakarta' (Scan QR Bongkar lama) telah dihapus total dari navigasi halaman sesuai perintah
-    else {
-        document.getElementById('view-dashboard').style.display = 'flex';
-    }
+// Pastikan semua view tersembunyi di awal sebelum password benar
+    const viewInput = document.getElementById('view-cilegon');
+    const viewAdmin = document.getElementById('view-dashboard');
+    if (viewInput) viewInput.style.display = 'none';
+    if (viewAdmin) viewAdmin.style.display = 'none';
+
+    // FUNGSI CEK PASSWORD & PENENTU TAMPILAN MENU
+    window.cekPasswordBbs = function() {
+        const passInput = document.getElementById('bbs-pass-input').value.trim().toLowerCase();
+        const errorMsg = document.getElementById('pass-error-msg');
+        const welcomeScreen = document.getElementById('welcome-screen');
+
+        if (passInput === 'input') {
+            // Password untuk menu Input Muat
+            if (errorMsg) errorMsg.style.display = 'none';
+            if (welcomeScreen) welcomeScreen.style.display = 'none';
+            if (viewInput) viewInput.style.display = 'flex';
+            if (viewAdmin) viewAdmin.style.display = 'none';
+        } 
+        else if (passInput === 'admin') {
+            // Password untuk menu Admin / Dashboard
+            if (errorMsg) errorMsg.style.display = 'none';
+            if (welcomeScreen) welcomeScreen.style.display = 'none';
+            if (viewAdmin) viewAdmin.style.display = 'flex';
+            if (viewInput) viewInput.style.display = 'none';
+        } 
+        else {
+            // Jika password salah
+            if (errorMsg) errorMsg.style.display = 'block';
+            document.getElementById('bbs-pass-input').value = '';
+            document.getElementById('bbs-pass-input').focus();
+        }
+    };
 
     // --- FUNGSI DURASI ---
     function hitungDurasi(jamM, jamB) {
@@ -516,7 +541,7 @@ window.prosesMuat = async () => {
     const rawMaterial = document.getElementById('m-ops-material').value;
     const rawMobil = document.getElementById('m-ops-mobil').value;
     
-    // VALIDASI (Tanpa p_dim, l_dim, t_dim)
+    // VALIDASI
     if(!p || !s || !b || !v || !proj || !rawMaterial || !rawMobil) {
         return alert("LENGKAPI SEMUA DATA termasuk PROJECT TUJUAN & BIAYA BOP!");
     }
@@ -524,22 +549,26 @@ window.prosesMuat = async () => {
     document.getElementById('load-txt').innerText = "MENYIMPAN DATA...";
     document.getElementById('loader').style.display = 'flex';
 
-    // Parse nilai angka murni dari input Ceker
+    // Parse nilai angka murni dari input
     const inputHargaMaterial = Number(rawMaterial.replace(/[^0-9]/g, ''));
-    const inputHargaMobilPerKubik = Number(rawMobil.replace(/[^0-9]/g, ''));
+    const inputHargaMobil = Number(rawMobil.replace(/[^0-9]/g, ''));
 
     // 1. HITUNG HARGA MATERIAL
+    // Daftar material yang dihitung langsung per rit/mobil (tanpa dikali kubikasi)
+    const materialBorongan = ['ABU BATU', 'SIRDAM', 'BATU SCROP'];
+    const isMaterialTanpaKaliKubik = materialBorongan.some(item => b.includes(item));
+
     let totalHargaMaterial = 0;
-    if (b === 'ABU BATU') {
-        // Jika Abu Batu, dihitung langsung per mobil
+    if (isMaterialTanpaKaliKubik) {
+        // Dihitung langsung tanpa dikalikan volume (v)
         totalHargaMaterial = inputHargaMaterial;
     } else {
-        // Selain Abu Batu, perkalian harga per m3 * volume
+        // Material lainnya tetap dikalikan volume (v)
         totalHargaMaterial = inputHargaMaterial * v;
     }
 
-    // 2. HITUNG ONGKOS MOBIL (Selalu Perkalian harga per m3 * volume)
-    const totalHargaMobil = inputHargaMobilPerKubik * v;
+    // 2. HITUNG ONGKOS MOBIL (Tanpa dikalikan kubikasi)
+    const totalHargaMobil = inputHargaMobil;
 
     // 3. HITUNG TOTAL BOP UNIT
     const totalBopSatuUnit = totalHargaMaterial + totalHargaMobil;
@@ -558,14 +587,14 @@ window.prosesMuat = async () => {
         
         status: 'OTW', 
         
-        // Simpan Hasil Akhir Setelah Perkalian
+        // Simpan Hasil Akhir
         bop_material: totalHargaMaterial,
         bop_mobil: totalHargaMobil,
         bop_unit: totalBopSatuUnit,
         
-        // Opsional: Menyimpan pula tarif dasar per m3 untuk audit/rekapan
+        // Menyimpan tarif input dasar untuk audit/rekapan
         rate_material_input: inputHargaMaterial,
-        rate_mobil_input: inputHargaMobilPerKubik,
+        rate_mobil_input: inputHargaMobil,
         
         fotoM: "",
         tgl: new Date().toLocaleDateString('id-ID'),
@@ -2289,28 +2318,6 @@ window.konfirmasiGenerateBulanan = async () => {
         console.error(err);
         document.getElementById('loader').style.display = 'none';
         alert("Gagal memproses Rekap Bulanan: " + err.message);
-    }
-};
-    // --- LOGIKA WELCOME SCREEN PASSWORD ---
-const PASSWORD_SISTEM = "BBS2026";
-
-window.cekPasswordBbs = () => {
-    const inputEl = document.getElementById('bbs-pass-input');
-    const errorEl = document.getElementById('pass-error-msg');
-    const screenEl = document.getElementById('welcome-screen');
-    const nilaiInput = (inputEl.value || "").trim().toUpperCase();
-
-    if (nilaiInput === PASSWORD_SISTEM) {
-        errorEl.style.display = 'none';
-        sessionStorage.setItem('bbs_unlocked', 'true'); // Simpan sesi selama tab terbuka
-        screenEl.classList.add('hidden-screen');
-    } else {
-        errorEl.style.display = 'block';
-        inputEl.classList.remove('shake');
-        void inputEl.offsetWidth; // Trigger ulang animasi getar
-        inputEl.classList.add('shake');
-        inputEl.value = "";
-        inputEl.focus();
     }
 };
 
