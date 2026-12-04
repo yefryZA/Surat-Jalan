@@ -232,11 +232,12 @@
             📊 PDF HARIAN
         </button>
 
-        <!-- TOMBOL BARU: GENERATE 100 RIT (DILENGKAPI KODE PIN) -->
-        <button class="btn" style="background:#f1c40f; color:#000000; font-weight:bold; font-family:'Orbitron'; font-size: 11px; padding: 12px 15px; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 180px; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 60px;" onclick="window.konfirmasiGenerate100Rit()">
-            📦 GENERATE 100 RIT
+        <!-- TOMBOL BARU: GENERATE MINGGUAN -->
+        <button class="btn" style="background:#f1c40f; color:#000000; font-weight:bold; font-family:'Orbitron'; font-size: 11px; padding: 12px 15px; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 180px; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 60px;" onclick="window.bukaModalMingguan()">
+            📅 GENERATE MINGGUAN
         </button>
-        <button class="btn" style="background:#1af10f; color:#000000; font-weight:bold; font-family:'Orbitron'; font-size: 11px; padding: 12px 15px; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 180px; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 60px;" onclick="window.konfirmasiGenerateBulanan()">
+    <!-- TOMBOL GENERATE REKAP BULANAN -->
+<button class="btn" style="background:#1af10f; color:#000000; font-weight:bold; font-family:'Orbitron'; font-size: 11px; padding: 12px 15px; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 180px; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 60px;" onclick="window.bukaModalBulanan()">
     📅 Generate Rekap Bulanan
 </button>
         
@@ -333,6 +334,57 @@
             </div>
         </div>
 
+    </div>
+</div>
+
+<!-- MODAL PILIH TANGGAL MINGGUAN -->
+<div id="modal-mingguan" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:#1e272e; color:#ffffff; padding:25px; border-radius:12px; width:90%; max-width:380px; border: 1px solid #f1c40f; font-family: sans-serif; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+        <h3 style="margin-top:0; color:#f1c40f; font-family:'Orbitron', sans-serif; font-size:15px; text-align:center;">📅 REKAPITULASI MINGGUAN</h3>
+        <p style="font-size:12px; color:#d2dae2; text-align:center; margin-bottom:20px;">Pilih rentang tanggal laporan (Contoh: Tgl 1 s/d Tgl 7):</p>
+        
+        <div style="margin-bottom:15px;">
+            <label style="display:block; font-size:12px; margin-bottom:5px; color:#f1c40f;">Dari Tanggal:</label>
+            <input type="date" id="tgl-mulai-mingguan" style="width:100%; padding:10px; border-radius:6px; border:none; box-sizing:border-box; font-weight:bold;">
+        </div>
+        
+        <div style="margin-bottom:15px;">
+            <label style="display:block; font-size:12px; margin-bottom:5px; color:#f1c40f;">Sampai Tanggal:</label>
+            <input type="date" id="tgl-akhir-mingguan" style="width:100%; padding:10px; border-radius:6px; border:none; box-sizing:border-box; font-weight:bold;">
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label style="display:block; font-size:12px; margin-bottom:5px; color:#f1c40f;">PIN Keamanan:</label>
+            <input type="password" id="pin-mingguan" placeholder="Masukkan PIN (BBS)" style="width:100%; padding:10px; border-radius:6px; border:none; box-sizing:border-box; font-weight:bold;">
+        </div>
+        
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button onclick="document.getElementById('modal-mingguan').style.display='none'" style="background:#ff3f34; color:white; border:none; padding:10px 15px; border-radius:6px; cursor:pointer; font-weight:bold; flex:1;">BATAL</button>
+            <button onclick="window.prosesGenerateMingguan()" style="background:#0be881; color:#000; border:none; padding:10px 15px; border-radius:6px; cursor:pointer; font-weight:bold; flex:1;">CETAK PDF</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PILIH BULAN & TAHUN (REKAP BULANAN) -->
+<div id="modal-bulanan" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:#1e272e; color:#ffffff; padding:25px; border-radius:12px; width:90%; max-width:380px; border: 1px solid #1af10f; font-family: sans-serif; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+        <h3 style="margin-top:0; color:#1af10f; font-family:'Orbitron', sans-serif; font-size:15px; text-align:center;">📊 REKAPITULASI BULANAN</h3>
+        <p style="font-size:12px; color:#d2dae2; text-align:center; margin-bottom:20px;">Pilih Bulan & Tahun untuk mencetak 2 PDF Rekap (Finansial & Muatan):</p>
+        
+        <div style="margin-bottom:15px;">
+            <label style="display:block; font-size:12px; margin-bottom:5px; color:#1af10f;">Pilih Bulan & Tahun:</label>
+            <input type="month" id="pilih-bulan-tahun" style="width:100%; padding:10px; border-radius:6px; border:none; box-sizing:border-box; font-weight:bold;">
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label style="display:block; font-size:12px; margin-bottom:5px; color:#1af10f;">PIN Keamanan:</label>
+            <input type="password" id="pin-bulanan" placeholder="Masukkan PIN (BBS)" style="width:100%; padding:10px; border-radius:6px; border:none; box-sizing:border-box; font-weight:bold;">
+        </div>
+        
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button onclick="document.getElementById('modal-bulanan').style.display='none'" style="background:#ff3f34; color:white; border:none; padding:10px 15px; border-radius:6px; cursor:pointer; font-weight:bold; flex:1;">BATAL</button>
+            <button onclick="window.prosesGenerateBulanan()" style="background:#1af10f; color:#000; border:none; padding:10px 15px; border-radius:6px; cursor:pointer; font-weight:bold; flex:1;">CETAK 2 PDF</button>
+        </div>
     </div>
 </div>
 
@@ -1668,17 +1720,72 @@ const loadImageAsBase64 = (src) => {
     });
 };
 
-window.konfirmasiGenerate100Rit = async () => {
-    // 1. PIN KEAMANAN UNTUK PENGARSIPAN TOTAL
-    const KODE_RAHASIA = "BBS";
-    const inputKode = prompt("⚠️ PERINGATAN GENERATE 100 RIT:\n\nMasukkan PIN Keamanan untuk memproses Laporan Rekapitulasi 100 Rit:");
+// FUNGSI PEMBANTU: Mengubah format tanggal dari Firebase menjadi Date Object yang akurat
+function parseTanggalFirebase(strTgl) {
+    if (!strTgl) return null;
+    const cleanStr = String(strTgl).trim().split(' ')[0]; // Ambil tanggal saja jika ada jam
+
+    // Jika format YYYY-MM-DD (Contoh: 2026-12-01)
+    if (/^\d{4}-\d{2}-\d{2}$/.test(cleanStr)) {
+        const [y, m, d] = cleanStr.split('-').map(Number);
+        return new Date(y, m - 1, d);
+    }
+    // Jika format DD/MM/YYYY atau DD-MM-YYYY (Contoh: 01/12/2026 atau 1-12-2026)
+    if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(cleanStr)) {
+        const parts = cleanStr.split(/[\/\-]/).map(Number);
+        return new Date(parts[2], parts[1] - 1, parts[0]);
+    }
     
-    if (inputKode === null) return;
+    const fallback = new Date(cleanStr);
+    return isNaN(fallback.getTime()) ? null : new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate());
+}
+
+// 1. MEMBUKA MODAL & OTOMATIS MENGISI TGL 1 - TGL 7 BULAN BERJALAN
+window.bukaModalMingguan = () => {
+    const now = new Date();
+    const tahun = now.getFullYear();
+    const bulan = String(now.getMonth() + 1).padStart(2, '0');
+    
+    // Default otomatis terisi tanggal 1 s/d tanggal 7 bulan ini (bisa diubah manual oleh user)
+    document.getElementById('tgl-mulai-mingguan').value = `${tahun}-${bulan}-01`;
+    document.getElementById('tgl-akhir-mingguan').value = `${tahun}-${bulan}-07`;
+    document.getElementById('pin-mingguan').value = "";
+    
+    document.getElementById('modal-mingguan').style.display = 'flex';
+};
+
+// 2. PROSES GENERATE LAPORAN MINGGUAN
+window.prosesGenerateMingguan = async () => {
+    const tglMulaiStr = document.getElementById('tgl-mulai-mingguan').value;
+    const tglAkhirStr = document.getElementById('tgl-akhir-mingguan').value;
+    const inputKode = document.getElementById('pin-mingguan').value;
+
+    const KODE_RAHASIA = "BBS";
+
+    if (!tglMulaiStr || !tglAkhirStr) {
+        return alert("⚠️ Harap pilih Tanggal Mulai dan Tanggal Akhir terlebih dahulu!");
+    }
     if (inputKode !== KODE_RAHASIA) {
-        return alert("❌ KODE SALAH! Akses ditolak.");
+        return alert("❌ PIN SALAH! Akses ditolak.");
     }
 
-    document.getElementById('load-txt').innerText = "MENARIK DATA ARCHIVE (100 RIT)...";
+    // Konversi input kalender ke objek Date (jam 00:00:00 s/d 23:59:59)
+    const [y1, m1, d1] = tglMulaiStr.split('-').map(Number);
+    const startDate = new Date(y1, m1 - 1, d1, 0, 0, 0);
+
+    const [y2, m2, d2] = tglAkhirStr.split('-').map(Number);
+    const endDate = new Date(y2, m2 - 1, d2, 23, 59, 59);
+
+    if (startDate > endDate) {
+        return alert("⚠️ Tanggal Mulai tidak boleh lebih besar dari Tanggal Akhir!");
+    }
+
+    // Format tampilan tanggal untuk judul PDF (Contoh: 01/12/2026 - 07/12/2026)
+    const labelPeriode = `${String(d1).padStart(2, '0')}/${String(m1).padStart(2, '0')}/${y1} s/d ${String(d2).padStart(2, '0')}/${String(m2).padStart(2, '0')}/${y2}`;
+
+    // Tutup modal & tampilkan loader
+    document.getElementById('modal-mingguan').style.display = 'none';
+    document.getElementById('load-txt').innerText = `MENARIK DATA MINGGUAN (${labelPeriode})...`;
     document.getElementById('loader').style.display = 'flex';
 
     try {
@@ -1711,12 +1818,16 @@ window.konfirmasiGenerate100Rit = async () => {
         const bodyTableMassal = [];
         let totalRitase = 0;
 
-        // 2. FILTER & PROSES DATA LOGS BERSTATUS 'ARCHIVE'
+        // 2. FILTER & PROSES DATA LOGS BERSTATUS 'ARCHIVE' + SESUAI RENTANG TANGGAL
         Object.keys(dataAll).forEach(key => {
             const item = dataAll[key];
             const statusMobil = (item.status || "").toUpperCase();
+            const itemDate = parseTanggalFirebase(item.tgl || item.tanggal);
 
-            if (statusMobil === 'ARCHIVE') {
+            // Cek status ARCHIVE dan apakah tanggal masuk dalam rentang startDate - endDate
+            const isWithinDate = itemDate && (itemDate >= startDate && itemDate <= endDate);
+
+            if (statusMobil === 'ARCHIVE' && isWithinDate) {
                 totalRitase++;
 
                 const vMuat = Number(item.volM) || 0;
@@ -1765,14 +1876,14 @@ window.konfirmasiGenerate100Rit = async () => {
         document.getElementById('loader').style.display = 'none';
 
         if (totalRitase === 0) {
-            return alert("Belum ada data berstatus 'ARCHIVE' untuk di-generate. Pastikan sudah pernah melakukan PDF Harian terlebih dahulu.");
+            return alert(`Tidak ditemukan data berstatus 'ARCHIVE' pada periode:\n${labelPeriode}\n\nPastikan tanggal sudah sesuai dan sudah di-PDF Harian.`);
         }
 
-        // 1. KONFIRMASI PEMBUATAN PDF
-        const yakinCetak = confirm(`Ditemukan ${totalRitase} Rit data ARCHIVE.\n\nSistem akan mencetak PDF Rekapitulasi 100 Rit (A4 Landscape).\n\nYakin ingin memproses?`);
+        // KONFIRMASI PEMBUATAN PDF
+        const yakinCetak = confirm(`Ditemukan ${totalRitase} Rit data ARCHIVE untuk periode:\n${labelPeriode}\n\nSistem akan mencetak PDF Rekapitulasi Mingguan (A4 Landscape).\n\nYakin ingin memproses?`);
         if (!yakinCetak) return;
 
-        // 3. AMBIL HANYA DATA PENGELUARAN OPERASIONAL YANG BERSTATUS 'ARCHIVE'
+        // 3. AMBIL DATA PENGELUARAN OPERASIONAL BERSTATUS 'ARCHIVE' SESUAI RENTANG TANGGAL
         let totalPengeluaranOps = 0;
         const deleteOpsKeys = [];
         const snapOps = await get(ref(db, `bbs_operasional/${dbKey}`));
@@ -1782,8 +1893,12 @@ window.konfirmasiGenerate100Rit = async () => {
             Object.keys(dataOps).forEach(k => {
                 const o = dataOps[k];
                 const statusOps = (o.status || 'ARCHIVE').toUpperCase();
+                const opsDate = parseTanggalFirebase(o.tgl || o.tanggal);
+                
+                // Jika data operasional memiliki tanggal, filter berdasarkan tanggal. Jika tidak ada field tanggal, tetap ikutkan jika ARCHIVE.
+                const isOpsWithinDate = opsDate ? (opsDate >= startDate && opsDate <= endDate) : true;
 
-                if (statusOps === 'ARCHIVE') {
+                if (statusOps === 'ARCHIVE' && isOpsWithinDate) {
                     const nominalVal = Number(o.nom) || 0;
                     totalPengeluaranOps += nominalVal;
                     deleteOpsKeys.push(k);
@@ -1799,25 +1914,27 @@ window.konfirmasiGenerate100Rit = async () => {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF('l', 'mm', 'a4');
 
-        // --- HEADER CENTER TANPA KOP GAMBAR ---
+        // --- HEADER CENTER ---
         doc.setFontSize(14); doc.setFont("helvetica", "bold");
-        doc.text("LAPORAN REKAPITULASI 100 RIT KIRIMAN MATERIAL", 148.5, 16, { align: "center" });
+        doc.text("LAPORAN REKAPITULASI MINGGUAN KIRIMAN MATERIAL", 148.5, 14, { align: "center" });
         doc.setFontSize(11); doc.setFont("helvetica", "normal");
-        doc.text("PT. BERKAH BAJA STELL", 148.5, 22, { align: "center" });
+        doc.text("PT. BERKAH BAJA STELL", 148.5, 20, { align: "center" });
+        doc.setFontSize(9.5); doc.setFont("helvetica", "bold");
+        doc.text(`PERIODE TANGGAL : ${labelPeriode}`, 148.5, 25, { align: "center" });
 
         // --- TABEL DATA ---
         doc.autoTable({
             head: [['NO', 'TANGGAL', 'PLAT NO', 'SOPIR', 'PROJECT', 'BARANG', 'M / B (M3)', '+/-', 'TOTAL BOP', 'HARGA JUAL', 'PROFIT/MARGIN']],
             body: bodyTableMassal,
             foot: [[
-                { content: 'TOTAL KESELURUHAN', colSpan: 6, styles: { halign: 'center' } },
+                { content: `TOTAL KESELURUHAN (${totalRitase} RIT)`, colSpan: 6, styles: { halign: 'center' } },
                 `${akumulasiVolM.toFixed(2)} / ${akumulasiVolB.toFixed(2)}`,
                 (akumulasiVolB - akumulasiVolM >= 0 ? "+" : "") + (akumulasiVolB - akumulasiVolM).toFixed(2),
                 `Rp ${akumulasiBop.toLocaleString('id-ID')}`, 
                 `Rp ${akumulasiJual.toLocaleString('id-ID')}`, 
                 `Rp ${akumulasiProfitKotor.toLocaleString('id-ID')}`
             ]],
-            startY: 28,
+            startY: 30,
             showFoot: 'lastPage',
             theme: 'grid',
             styles: { fontSize: 8, halign: 'center', cellPadding: 2 },
@@ -1834,14 +1951,14 @@ window.konfirmasiGenerate100Rit = async () => {
         let totalY = doc.lastAutoTable.finalY + 8;
         if (totalY > 140) { doc.addPage(); totalY = 20; }
 
-        // --- RINCIAN BONGKAR HANYA SPLIT 1/2, SCREENING, ABU BATU ---
+        // --- RINCIAN BONGKAR ---
         const textBreakdown = `[ Split 1/2: ${volB_Split12.toFixed(2)} M³ | Screening: ${volB_Screening.toFixed(2)} M³ | Abu Batu: ${volB_AbuBatu.toFixed(2)} M³ ]`;
 
         doc.setFillColor(245, 247, 250);
         doc.rect(14, totalY, 165, 52, "F"); 
         
         doc.setFontSize(10); doc.setFont("helvetica", "bold"); doc.setTextColor(0, 0, 0);
-        doc.text("RINGKASAN FINANSIAL KESELURUHAN (100 RIT) :", 18, totalY + 6);
+        doc.text(`RINGKASAN FINANSIAL MINGGUAN (${totalRitase} RIT) :`, 18, totalY + 6);
         
         doc.setFont("helvetica", "normal"); doc.setFontSize(9);
         
@@ -1856,7 +1973,7 @@ window.konfirmasiGenerate100Rit = async () => {
         doc.text(`${textBreakdown}`, 125, totalY + 16, { align: "right" });
 
         doc.setFontSize(9); doc.setFont("helvetica", "normal"); doc.setTextColor(0, 0, 0);
-        doc.text(`• TOTAL BIAYA OPERASIONAL (BOP)`, 18, totalY + 22);
+        doc.text(`• TOTAL BIAYA OPERASIONAL`, 18, totalY + 22);
         doc.text(`:`, 74, totalY + 22);
         doc.text(`Rp`, 78, totalY + 22); doc.text(`${akumulasiBop.toLocaleString('id-ID')}`, 125, totalY + 22, { align: "right" });
         
@@ -1864,7 +1981,7 @@ window.konfirmasiGenerate100Rit = async () => {
         doc.text(`:`, 74, totalY + 27);
         doc.text(`Rp`, 78, totalY + 27); doc.text(`${akumulasiJual.toLocaleString('id-ID')}`, 125, totalY + 27, { align: "right" });
 
-        // --- MERAH MENYALA DENGAN JARAK TAMBAHAN (+2mm) ---
+        // --- MERAH MENYALA ---
         doc.setTextColor(255, 0, 0); 
         doc.text(`• TOTAL PENGELUARAN (Kas/Ops)`, 18, totalY + 34);
         doc.text(`:`, 74, totalY + 34);
@@ -1881,13 +1998,13 @@ window.konfirmasiGenerate100Rit = async () => {
         doc.setFontSize(14);
 
         if (keuntunganBersihFinal >= 0) {
-            doc.setTextColor(46, 204, 113); // Hijau
+            doc.setTextColor(46, 204, 113);
             doc.text(`TOTAL PROFIT BERSIH`, 18, totalY + 46);
             doc.text(`:`, 74, totalY + 46);
             doc.text(`Rp`, 78, totalY + 46); 
             doc.text(`${keuntunganBersihFinal.toLocaleString('id-ID')}`, 125, totalY + 46, { align: "right" });
         } else {
-            doc.setTextColor(255, 0, 0); // Merah Menyala jika minus
+            doc.setTextColor(255, 0, 0);
             doc.text(`TOTAL MINUS`, 18, totalY + 46);
             doc.text(`:`, 74, totalY + 46);
             doc.text(`Rp`, 78, totalY + 46); 
@@ -1911,13 +2028,14 @@ window.konfirmasiGenerate100Rit = async () => {
 
         const skrg = new Date();
         doc.setFontSize(7); doc.setFont("helvetica", "italic"); doc.setTextColor(150, 150, 150);
-        doc.text(`E-Laporan 100 Rit dicetak otomatis oleh System Digital PT.BBS pada ${skrg.toLocaleDateString('id-ID')} jam ${skrg.toLocaleTimeString('id-ID')}`, 14, totalY + 56);
+        doc.text(`E-Laporan Mingguan (${labelPeriode}) dicetak otomatis oleh System Digital PT.BBS pada ${skrg.toLocaleDateString('id-ID')} jam ${skrg.toLocaleTimeString('id-ID')}`, 14, totalY + 56);
 
-        // ALWAYS DOWNLOAD PDF FIRST
-        doc.save(`REKAP-100RIT-${skrg.getDate()}-${skrg.getMonth()+1}-${skrg.getFullYear()}.pdf`);
+        // DOWNLOAD PDF DENGAN NAMA FILE SESUAI RENTANG TANGGAL
+        const fileNamePeriode = `${d1}-${m1}-${y1}_sd_${d2}-${m2}-${y2}`;
+        doc.save(`REKAP-MINGGUAN-${fileNamePeriode}.pdf`);
 
-        // --- PERTANYAAN OPSI MERUBAH STATUS MENJADI 'FILE' ---
-        const yakinArsip = confirm(`PDF Rekapitulasi 100 Rit berhasil didownload.\n\nApakah Anda ingin mengarsipkan seluruh data ini (${totalRitase} Rit) menjadi status 'FILE' agar siap untuk Rekap Bulanan?`);
+        // --- OPSI MERUBAH STATUS MENJADI 'FILE' ---
+        const yakinArsip = confirm(`PDF Rekapitulasi Mingguan (${labelPeriode}) berhasil didownload.\n\nApakah Anda ingin mengarsipkan data periode ini (${totalRitase} Rit) menjadi status 'FILE' agar siap untuk Rekap Bulanan?`);
 
         if (yakinArsip) {
             document.getElementById('load-txt').innerText = "MENGUPDATE STATUS DATA MENJADI 'FILE'...";
@@ -1929,9 +2047,9 @@ window.konfirmasiGenerate100Rit = async () => {
             await Promise.all([...updateLogPromises, ...updateOpsPromises]);
 
             document.getElementById('loader').style.display = 'none';
-            alert(`🔥 SUKSES!\n\nLaporan terdownload & status data di Firebase diubah menjadi 'FILE'. Data siap untuk rekap bulanan.`);
+            alert(`🔥 SUKSES!\n\nLaporan Mingguan terdownload & status data periode ${labelPeriode} di Firebase diubah menjadi 'FILE'.`);
         } else {
-            alert(`📄 SUKSES!\n\nLaporan terdownload. Status data di Firebase TETAP 'ARCHIVE'.`);
+            alert(`📄 SUKSES!\n\nLaporan Mingguan terdownload. Status data di Firebase TETAP 'ARCHIVE'.`);
         }
 
         location.reload();
@@ -1939,28 +2057,42 @@ window.konfirmasiGenerate100Rit = async () => {
     } catch (err) {
         console.error(err);
         document.getElementById('loader').style.display = 'none';
-        alert("Gagal memproses Generate 100 Rit: " + err.message);
+        alert("Gagal memproses Generate Mingguan: " + err.message);
     }
 };
 
-window.konfirmasiGenerateBulanan = async () => {
-    // 1. PIN KEAMANAN UNTUK REKAP BULANAN
-    const KODE_RAHASIA = "BBS";
-    const inputKode = prompt("⚠️ PERINGATAN REKAP BULANAN:\n\nMasukkan PIN Keamanan untuk memproses Laporan Rekapitulasi Bulanan:");
+// 1. MEMBUKA MODAL BULANAN & OTOMATIS MENGISI BULAN BERJALAN
+window.bukaModalBulanan = () => {
+    const now = new Date();
+    const tahun = now.getFullYear();
+    const bulan = String(now.getMonth() + 1).padStart(2, '0');
     
-    if (inputKode === null) return;
+    // Otomatis terpilih bulan & tahun saat ini (Format input month: YYYY-MM)
+    document.getElementById('pilih-bulan-tahun').value = `${tahun}-${bulan}`;
+    document.getElementById('pin-bulanan').value = "";
+    
+    document.getElementById('modal-bulanan').style.display = 'flex';
+};
+
+// 2. PROSES GENERATE REKAP BULANAN (2 PDF: FINANSIAL & MUATAN)
+window.prosesGenerateBulanan = async () => {
+    const bulanTahunVal = document.getElementById('pilih-bulan-tahun').value; // Format: "2026-12"
+    const inputKode = document.getElementById('pin-bulanan').value;
+    const KODE_RAHASIA = "BBS";
+
+    if (!bulanTahunVal) {
+        return alert("⚠️ Harap pilih Bulan dan Tahun terlebih dahulu!");
+    }
     if (inputKode !== KODE_RAHASIA) {
-        return alert("❌ KODE SALAH! Akses ditolak.");
+        return alert("❌ PIN SALAH! Akses ditolak.");
     }
 
-    const inputBulanTahun = prompt("📅 MASUKKAN BULAN & TAHUN REKAPITULASI:\n\nFormat: MM/YYYY (Contoh: 08/2026 untuk Agustus 2026)");
-    if (!inputBulanTahun) return;
+    // Pisahkan YYYY dan MM dari <input type="month">
+    const [targetTahun, targetBulan] = bulanTahunVal.split('-');
+    const inputBulanTahun = `${targetBulan}/${targetTahun}`; // Format tampilan: "12/2026"
 
-    const [targetBulan, targetTahun] = inputBulanTahun.split('/');
-    if (!targetBulan || !targetTahun || targetBulan.length !== 2 || targetTahun.length !== 4) {
-        return alert("❌ FORMAT SALAH! Gunakan format MM/YYYY (Contoh: 08/2026).");
-    }
-
+    // Tutup modal & tampilkan loader
+    document.getElementById('modal-bulanan').style.display = 'none';
     document.getElementById('load-txt').innerText = `MENARIK DATA BULAN ${inputBulanTahun}...`;
     document.getElementById('loader').style.display = 'flex';
 
@@ -1991,76 +2123,83 @@ window.konfirmasiGenerateBulanan = async () => {
         const bodyTableMuatan = [];
         const deleteLogKeys = [];
 
+        // Helper kecil untuk ekstraksi Bulan & Tahun dari berbagai format tanggal Firebase
+        const cekCocokBulanTahun = (strTgl) => {
+            if (!strTgl) return false;
+            const cleanStr = String(strTgl).trim().split(' ')[0];
+            const parts = cleanStr.split(/[\/\-]/);
+            if (parts.length !== 3) return false;
+
+            // Jika format YYYY-MM-DD
+            if (parts[0].length === 4) {
+                return parts[0] === targetTahun && parts[1].padStart(2, '0') === targetBulan;
+            }
+            // Jika format DD/MM/YYYY atau DD-MM-YYYY
+            return parts[1].padStart(2, '0') === targetBulan && parts[2] === targetTahun;
+        };
+
         // 2. FILTER DATA LOGS BERSTATUS 'FILE' SESUAI BULAN & TAHUN
         Object.keys(dataLogs).forEach(key => {
             const item = dataLogs[key];
             const statusMobil = (item.status || "").toUpperCase();
             const tglStr = item.tgl || item.tanggal || "";
 
-            if (statusMobil === 'FILE' && tglStr) {
-                const parts = tglStr.split('/');
-                if (parts.length === 3) {
-                    const blnData = parts[1].padStart(2, '0');
-                    const thnData = parts[2];
+            if (statusMobil === 'FILE' && cekCocokBulanTahun(tglStr)) {
+                totalRitase++;
 
-                    if (blnData === targetBulan && thnData === targetTahun) {
-                        totalRitase++;
+                const vMuat = Number(item.volM) || 0;
+                const vBongkar = Number(item.volB) || Number(item.volume) || 0;
+                const lossLebih = vBongkar - vMuat;
+                const totalBop = Number(item.bop_unit) || (Number(item.bop_material) || 0) + (Number(item.bop_mobil) || 0);
+                const hargaJual = Number(item.harga_jual) || Number(item.hargaJual) || 0;
+                const marginProfit = Number(item.margin_per_unit) || (hargaJual - totalBop);
 
-                        const vMuat = Number(item.volM) || 0;
-                        const vBongkar = Number(item.volB) || Number(item.volume) || 0;
-                        const lossLebih = vBongkar - vMuat;
-                        const totalBop = Number(item.bop_unit) || (Number(item.bop_material) || 0) + (Number(item.bop_mobil) || 0);
-                        const hargaJual = Number(item.harga_jual) || Number(item.hargaJual) || 0;
-                        const marginProfit = Number(item.margin_per_unit) || (hargaJual - totalBop);
+                akumulasiVolM += vMuat;
+                akumulasiVolB += vBongkar;
+                akumulasiBop += totalBop;
+                akumulasiJual += hargaJual;
+                akumulasiProfitKotor += marginProfit;
 
-                        akumulasiVolM += vMuat;
-                        akumulasiVolB += vBongkar;
-                        akumulasiBop += totalBop;
-                        akumulasiJual += hargaJual;
-                        akumulasiProfitKotor += marginProfit;
-
-                        const namaBarang = (item.barang || item.namaBarang || "").toUpperCase().trim();
-                        if (namaBarang.includes("SPLIT 1") || namaBarang.includes("SPLIT 1/2") || namaBarang.includes("SPLIT 1.2")) {
-                            volB_Split12 += vBongkar;
-                        } else if (namaBarang.includes("SCREENING") || namaBarang.includes("SCRENING")) {
-                            volB_Screening += vBongkar;
-                        } else if (namaBarang.includes("ABU BATU") || namaBarang.includes("ABU")) {
-                            volB_AbuBatu += vBongkar;
-                        }
-
-                        // Data Tabel 1: Finansial (Landscape)
-                        bodyTableFinansial.push([
-                            totalRitase,
-                            tglStr,
-                            item.plat || '-',
-                            item.sopir || '-',
-                            item.project || 'LOSARANG',
-                            namaBarang || '-',
-                            `${vMuat.toFixed(2)} / ${vBongkar.toFixed(2)}`,
-                            (lossLebih > 0 ? "+" : "") + lossLebih.toFixed(2),
-                            `Rp ${totalBop.toLocaleString('id-ID')}`,
-                            hargaJual > 0 ? `Rp ${hargaJual.toLocaleString('id-ID')}` : '-',
-                            marginProfit !== 0 ? `Rp ${marginProfit.toLocaleString('id-ID')}` : '-'
-                        ]);
-
-                        // Data Tabel 2: Muatan Terkirim (Portrait)
-                        bodyTableMuatan.push([
-                            totalRitase,
-                            tglStr,
-                            item.plat || '-',
-                            item.sopir || '-',
-                            item.project || 'LOSARANG',
-                            namaBarang || '-',
-                            `${vBongkar.toFixed(2)} M³`
-                        ]);
-
-                        deleteLogKeys.push(key);
-                    }
+                const namaBarang = (item.barang || item.namaBarang || "").toUpperCase().trim();
+                if (namaBarang.includes("SPLIT 1") || namaBarang.includes("SPLIT 1/2") || namaBarang.includes("SPLIT 1.2")) {
+                    volB_Split12 += vBongkar;
+                } else if (namaBarang.includes("SCREENING") || namaBarang.includes("SCRENING")) {
+                    volB_Screening += vBongkar;
+                } else if (namaBarang.includes("ABU BATU") || namaBarang.includes("ABU")) {
+                    volB_AbuBatu += vBongkar;
                 }
+
+                // Data Tabel 1: Finansial (Landscape)
+                bodyTableFinansial.push([
+                    totalRitase,
+                    tglStr,
+                    item.plat || '-',
+                    item.sopir || '-',
+                    item.project || 'LOSARANG',
+                    namaBarang || '-',
+                    `${vMuat.toFixed(2)} / ${vBongkar.toFixed(2)}`,
+                    (lossLebih > 0 ? "+" : "") + lossLebih.toFixed(2),
+                    `Rp ${totalBop.toLocaleString('id-ID')}`,
+                    hargaJual > 0 ? `Rp ${hargaJual.toLocaleString('id-ID')}` : '-',
+                    marginProfit !== 0 ? `Rp ${marginProfit.toLocaleString('id-ID')}` : '-'
+                ]);
+
+                // Data Tabel 2: Muatan Terkirim (Portrait)
+                bodyTableMuatan.push([
+                    totalRitase,
+                    tglStr,
+                    item.plat || '-',
+                    item.sopir || '-',
+                    item.project || 'LOSARANG',
+                    namaBarang || '-',
+                    `${vBongkar.toFixed(2)} M³`
+                ]);
+
+                deleteLogKeys.push(key);
             }
         });
 
-        // 3. FILTER DATA OPERASIONAL
+        // 3. FILTER DATA OPERASIONAL BERSTATUS 'FILE'
         let totalPengeluaranOps = 0;
         const deleteOpsKeys = [];
 
@@ -2071,17 +2210,9 @@ window.konfirmasiGenerateBulanan = async () => {
                 const statusOps = (o.status || "").toUpperCase();
                 const tglOps = o.tgl || o.tanggal || "";
 
-                if (statusOps === 'FILE' && tglOps) {
-                    const parts = tglOps.split('/');
-                    if (parts.length === 3) {
-                        const blnOps = parts[1].padStart(2, '0');
-                        const thnOps = parts[2];
-
-                        if (blnOps === targetBulan && thnOps === targetTahun) {
-                            totalPengeluaranOps += Number(o.nom) || 0;
-                            deleteOpsKeys.push(k);
-                        }
-                    }
+                if (statusOps === 'FILE' && cekCocokBulanTahun(tglOps)) {
+                    totalPengeluaranOps += Number(o.nom) || 0;
+                    deleteOpsKeys.push(k);
                 }
             });
         }
@@ -2089,7 +2220,7 @@ window.konfirmasiGenerateBulanan = async () => {
         document.getElementById('loader').style.display = 'none';
 
         if (totalRitase === 0) {
-            return alert(`Tidak ditemukan data berstatus 'FILE' untuk periode ${inputBulanTahun}.`);
+            return alert(`Tidak ditemukan data berstatus 'FILE' untuk periode ${inputBulanTahun}.\n\nPastikan data mingguan sudah diarsipkan menjadi status 'FILE'.`);
         }
 
         const { jsPDF } = window.jspdf;
@@ -2149,7 +2280,7 @@ window.konfirmasiGenerateBulanan = async () => {
         docFinansial.text(`${textBreakdown}`, 125, totalYFin + 16, { align: "right" });
 
         docFinansial.setFontSize(9); docFinansial.setFont("helvetica", "normal"); docFinansial.setTextColor(0, 0, 0);
-        docFinansial.text(`• TOTAL BIAYA OPERASIONAL (BOP)`, 18, totalYFin + 22);
+        docFinansial.text(`• TOTAL BIAYA OPERASIONAL`, 18, totalYFin + 22);
         docFinansial.text(`:`, 74, totalYFin + 22);
         docFinansial.text(`Rp`, 78, totalYFin + 22); docFinansial.text(`${akumulasiBop.toLocaleString('id-ID')}`, 125, totalYFin + 22, { align: "right" });
         
