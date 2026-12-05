@@ -157,6 +157,12 @@
     animation: shakeError 0.35s ease;
     border-color: var(--red) !important;
 }
+
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+  
     </style>
 </head>
 <body>
@@ -214,36 +220,56 @@
     
 <div id="view-dashboard" class="container">     
 
-    <div style="display: flex; align-items: stretch; justify-content: space-between; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+    <div style="margin-bottom: 20px;">
         
-        <!-- TRUCK DALAM PERJALANAN -->
-        <div class="otw-container" style="flex: 1; min-width: 200px; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 12px; min-height: 60px;">
-            <span class="lbl" style="color:#fff; margin: 0; font-size: 11px;">TRUCK DALAM PERJALANAN</span>
-            <span id="d-count-otw" class="otw-val" style="line-height: 1; margin-top: 4px;">0</span>
+      <!-- 1. KOTAK UTAMA (LANGSUNG BUKA POPUP SAAT DIKETUK) -->
+        <div class="otw-container" onclick="document.getElementById('modal-menu-aksi').style.display='flex'" style="width: 100%; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px; min-height: 75px; cursor: pointer; position: relative; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;">
+            <span class="lbl" style="color:#fff; margin: 0; font-size: 12px; letter-spacing: 0.5px;">TRUCK DALAM PERJALANAN</span>
+            <span id="d-count-otw" class="otw-val" style="line-height: 1.1; margin-top: 4px; font-size: 28px; font-weight: bold;">0</span>
         </div>
 
-        <!-- TOMBOL PENGELUARAN -->
-        <button class="btn" style="background:#e74c3c; color:#ffffff; font-weight:bold; font-family:'Orbitron'; font-size: 11px; padding: 12px 15px; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 180px; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 60px;" onclick="window.openPopUpPengeluaran()">
-            💸 PENGELUARAN
-        </button>
-
-        <!-- TOMBOL PDF HARIAN -->
-        <button class="btn" style="background:#2ecc71; color:#000000; font-weight:bold; font-family:'Orbitron'; font-size: 12px; padding: 12px 15px; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 180px; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 60px;" onclick="window.generatePDFKeseluruhan()">
-            📊 PDF HARIAN
-        </button>
-
-        <!-- TOMBOL BARU: GENERATE MINGGUAN -->
-        <button class="btn" style="background:#f1c40f; color:#000000; font-weight:bold; font-family:'Orbitron'; font-size: 11px; padding: 12px 15px; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 180px; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 60px;" onclick="window.bukaModalMingguan()">
-            📅 GENERATE MINGGUAN
-        </button>
-    <!-- TOMBOL GENERATE REKAP BULANAN -->
-<button class="btn" style="background:#1af10f; color:#000000; font-weight:bold; font-family:'Orbitron'; font-size: 11px; padding: 12px 15px; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 180px; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 60px;" onclick="window.bukaModalBulanan()">
-    📅 Generate Rekap Bulanan
-</button>
-        
     </div>
 
-           
+    <!-- 2. POPUP MODAL MENU -->
+    <div id="modal-menu-aksi" onclick="if(event.target.id==='modal-menu-aksi') this.style.display='none'" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(3px); z-index: 9999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        
+        <!-- Kotak Konten Pop-up -->
+        <div style="background: #1e272e; border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; width: 100%; max-width: 340px; padding: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 12px;">
+            
+            <!-- Header Pop-up -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 4px;">
+                <span style="color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: bold;">MENU & LAPORAN</span>
+                <button type="button" onclick="document.getElementById('modal-menu-aksi').style.display='none'" style="background: transparent; border: none; color: #aaa; font-size: 18px; cursor: pointer; padding: 0 5px;">✕</button>
+            </div>
+
+            <!-- TOMBOL PENGELUARAN -->
+            <button type="button" class="btn" style="background:#e74c3c; color:#ffffff; font-weight:bold; font-family:'Orbitron', sans-serif; font-size: 12px; padding: 14px; border: none; border-radius: 8px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="document.getElementById('modal-menu-aksi').style.display='none'; window.openPopUpPengeluaran();">
+                💸 PENGELUARAN
+            </button>
+
+            <!-- TOMBOL PDF HARIAN -->
+            <button type="button" class="btn" style="background:#2ecc71; color:#000000; font-weight:bold; font-family:'Orbitron', sans-serif; font-size: 12px; padding: 14px; border: none; border-radius: 8px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="document.getElementById('modal-menu-aksi').style.display='none'; window.generatePDFKeseluruhan();">
+                📊 PDF HARIAN
+            </button>
+
+            <!-- TOMBOL PDF MINGGUAN -->
+            <button type="button" class="btn" style="background:#f1c40f; color:#000000; font-weight:bold; font-family:'Orbitron', sans-serif; font-size: 12px; padding: 14px; border: none; border-radius: 8px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="document.getElementById('modal-menu-aksi').style.display='none'; window.bukaModalMingguan();">
+                📅 PDF MINGGUAN
+            </button>
+
+            <!-- TOMBOL PDF BULANAN -->
+            <button type="button" class="btn" style="background:#1af10f; color:#000000; font-weight:bold; font-family:'Orbitron', sans-serif; font-size: 12px; padding: 14px; border: none; border-radius: 8px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="document.getElementById('modal-menu-aksi').style.display='none'; window.bukaModalBulanan();">
+                📆 PDF BULANAN
+            </button>
+
+            <!-- TOMBOL CLOSE (KEMBALI KE BERANDA) -->
+            <button type="button" onclick="document.getElementById('modal-menu-aksi').style.display='none'" style="margin-top: 6px; background: #34495e; color: #ffffff; font-weight: bold; font-family: 'Orbitron', sans-serif; font-size: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; cursor: pointer; width: 100%;">
+                ✖ CLOSE / KEMBALI
+            </button>
+
+        </div>
+    </div>
+         
         <div class="card">
             <span class="lbl">DAFTAR AKTIVITAS KENDARAAN</span>
             <div id="log-list"></div>
@@ -2452,6 +2478,21 @@ window.prosesGenerateBulanan = async () => {
     }
 };
 
+        function bukaPopupMenu() {
+            document.getElementById('modal-menu-aksi').style.display = 'flex';
+        }
+
+        function tutupPopupMenu() {
+            document.getElementById('modal-menu-aksi').style.display = 'none';
+        }
+
+        // Menutup popup jika pengguna mengetuk area gelap di luar kotak menu
+        function tutupPopupLuar(event) {
+            if (event.target.id === 'modal-menu-aksi') {
+                tutupPopupMenu();
+            }
+        }
+   
 </script>
 <style> @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } </style>
 </body>
