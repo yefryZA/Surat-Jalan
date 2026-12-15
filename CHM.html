@@ -558,7 +558,7 @@ async function printSuratJalan(data) {
                     </tr>
                     <tr>
                         <td>( _________________ )</td>
-                        <td><b>HERMAN</b><br>Cheker Logistik</td>
+                        <td><b>A J U N</b><br>Cheker Logistik</td>
                     </tr>
                 </table>
                 -----------------------------------------------<br>
@@ -713,6 +713,32 @@ onValue(ref(db, `bbs_logs/${dbKey}`), async (snap) => {
     let counterSnap = await get(counterSjRef);
     let currentCounter = counterSnap.exists() ? Number(counterSnap.val()) : 70;
 
+    // Helper format tanggal menjadi "16 Des 2026"
+    const formatTglSingkat = (rawDate) => {
+        if (!rawDate) return '-';
+        const str = String(rawDate).trim();
+        let d;
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+            d = new Date(str + 'T00:00:00');
+        } else if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(str)) {
+            const parts = str.split(/[\/\-]/);
+            const dd = parts[0].padStart(2, '0');
+            const mm = parts[1].padStart(2, '0');
+            const yyyy = parts[2];
+            d = new Date(`${yyyy}-${mm}-${dd}T00:00:00`);
+        } else {
+            d = new Date(rawDate);
+        }
+
+        if (isNaN(d.getTime())) return str;
+        return d.toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+    };
+
     if(data) {
         const romawiBulan = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
         const d = new Date();
@@ -765,7 +791,8 @@ onValue(ref(db, `bbs_logs/${dbKey}`), async (snap) => {
             }
             
             const jamMuat = i.jamM || i.jam_muat || i.jam || '';
-            const tglMuat = i.tgl || i.tglM || i.tanggal || '-';
+            const rawTgl = i.tanggal || i.tgl || i.tglM || '';
+            const tglMuat = formatTglSingkat(rawTgl);
             const infoWaktu = jamMuat ? `${jamMuat} ※ ${tglMuat}` : tglMuat;
             
             // Render Baris Truck
@@ -835,7 +862,7 @@ onValue(ref(db, `bbs_logs/${dbKey}`), async (snap) => {
             <!-- Link Foto conditionally disajikan -->
             <div style="font-size: 12px; margin-top: 8px; margin-bottom: 4px;">
                 ${i.fotoM ? `<a href="${i.fotoM}" target="_blank" style="color:#4caf50; font-weight: bold; text-decoration: none;">📄 FOTO SAAT LOADING</a>` : ''} 
-                ${i.fotoB ? `${i.fotoM ? '\vert{} ' : ''}<a href="${i.fotoB}" target="_blank" style="color:var(--gold); font-weight: bold; text-decoration: none;">📄 FOTO BONGKAR</a>` : ''}
+                ${i.fotoB ? `${i.fotoM ? ' | ' : ''}<a href="${i.fotoB}" target="_blank" style="color:var(--gold); font-weight: bold; text-decoration: none;">📄 FOTO BONGKAR</a>` : ''}
             </div>
 
             <div style="width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 4px;">
@@ -855,6 +882,7 @@ onValue(ref(db, `bbs_logs/${dbKey}`), async (snap) => {
         hitungUang(tb);
     }
 });
+
 
 // ============================================================================
 // --- FUNGSI HITUNG UANG (VERSI COCOK UNTUK POTONG PROFIT GLOBAL) ---
@@ -1558,6 +1586,12 @@ window.formatInputRibuan = (inputan) => {
 
             <input type="hidden" id="edit-firebase-key">
 
+            <!-- Tanggal Muatan -->
+            <div style="margin-bottom:12px;">
+                <label style="font-size:11px; color:#aaa; display:block; margin-bottom:4px;">Tanggal Muatan</label>
+                <input type="date" id="edit-tanggal" style="width:100%; padding:8px; border-radius:6px; border:1px solid #333; background:#0d1117; color:#fff; font-weight:bold; box-sizing:border-box; color-scheme:dark;">
+            </div>
+
             <!-- Kubikasi -->
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
                 <div>
@@ -1635,6 +1669,36 @@ window.formatRibuanInput = (el) => {
     el.value = Number(raw).toLocaleString('en-US');
 };
 
+// --- HELPER KONVERSI TANGGAL KE FORMAT INPUT DATE (YYYY-MM-DD) ---
+function toInputDateValue(rawDate) {
+    if (!rawDate) return new Date().toISOString().slice(0, 10);
+
+    // Jika sudah format YYYY-MM-DD
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(rawDate).trim())) {
+        return String(rawDate).trim();
+    }
+
+    // Jika format DD/MM/YYYY atau DD-MM-YYYY
+    const dmyMatch = String(rawDate).trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmyMatch) {
+        const dd = dmyMatch[1].padStart(2, '0');
+        const mm = dmyMatch[2].padStart(2, '0');
+        const yyyy = dmyMatch[3];
+        return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Jika format ISO / Date string / timestamp
+    const parsed = new Date(rawDate);
+    if (!isNaN(parsed.getTime())) {
+        const yyyy = parsed.getFullYear();
+        const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+        const dd = String(parsed.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    }
+
+    return new Date().toISOString().slice(0, 10);
+}
+
 // --- BUKA MODAL & ISI DATA AWAL ---
 window.openEditModal = (firebaseKey) => {
     const item = rawData.find(d => d.firebaseKey === firebaseKey);
@@ -1642,6 +1706,10 @@ window.openEditModal = (firebaseKey) => {
 
     document.getElementById('edit-firebase-key').value = firebaseKey;
     document.getElementById('edit-plat-label').innerText = item.plat || '-';
+
+    // Sesuaikan nama field tanggal jika di database memakai nama lain (misal: tgl / date)
+    const tanggalAwal = item.tanggal || item.tgl || item.date || '';
+    document.getElementById('edit-tanggal').value = toInputDateValue(tanggalAwal);
 
     const volM = Number(item.volM) || 0;
     const volB = Number(item.volB) || 0;
@@ -1691,6 +1759,7 @@ window.hitungPreviewEdit = () => {
 // --- SIMPAN SEMUA PERUBAHAN KE FIREBASE ---
 window.simpanEditData = async () => {
     const firebaseKey = document.getElementById('edit-firebase-key').value;
+    const tanggalBaru = document.getElementById('edit-tanggal').value;
     const volM = parseFloat(document.getElementById('edit-vol-m').value) || 0;
     const volB = parseFloat(document.getElementById('edit-vol-b').value) || 0;
     const hargaSatuan = parseAngkaKoma(document.getElementById('edit-harga-satuan').value);
@@ -1708,7 +1777,7 @@ window.simpanEditData = async () => {
         document.getElementById('load-txt').innerText = "MENYIMPAN PERUBAHAN...";
 
         const targetRef = ref(db, `bbs_logs/${dbKey}/${firebaseKey}`);
-        await update(targetRef, {
+        const payloadUpdate = {
             volM: volM,
             volB: volB,
             harga_satuan: hargaSatuan,
@@ -1717,9 +1786,15 @@ window.simpanEditData = async () => {
             bop_mobil: bopMobil,
             bop_unit: totalBopBaru,
             margin_per_unit: marginBaru
-        });
+        };
 
-        alert("Data muatan, harga, BOP, dan margin berhasil diperbarui!");
+        if (tanggalBaru) {
+            payloadUpdate.tanggal = tanggalBaru;
+        }
+
+        await update(targetRef, payloadUpdate);
+
+        alert("Data muatan, tanggal, harga, BOP, dan margin berhasil diperbarui!");
     } catch (err) {
         console.error("Gagal update data:", err);
         alert("Gagal menyimpan perubahan ke database.");
